@@ -77,6 +77,7 @@ static doc::BlendMode blend_mode_from_string(const std::string& s)
   if (s == "multiply") return doc::BlendMode::MULTIPLY;
   if (s == "screen") return doc::BlendMode::SCREEN;
   if (s == "overlay") return doc::BlendMode::OVERLAY;
+  if (s == "additive") return doc::BlendMode::ADDITIVE;
   if (s == "darken") return doc::BlendMode::DARKEN;
   if (s == "lighten") return doc::BlendMode::LIGHTEN;
   if (s == "color-dodge") return doc::BlendMode::COLOR_DODGE;
@@ -92,7 +93,7 @@ static doc::BlendMode blend_mode_from_string(const std::string& s)
 
   throw std::runtime_error(
     "LayerProperties: invalid blend-mode '" + s + "' (expected one of: "
-    "normal, multiply, screen, overlay, darken, lighten, color-dodge, "
+    "normal, multiply, screen, overlay, additive, darken, lighten, color-dodge, "
     "color-burn, hard-light, soft-light, difference, exclusion, hue, "
     "saturation, color, luminosity)");
 }
@@ -115,6 +116,7 @@ public:
     mode()->addItem("Multiply");
     mode()->addItem("Screen");
     mode()->addItem("Overlay");
+    mode()->addItem("Additive");
     mode()->addItem("Darken");
     mode()->addItem("Lighten");
     mode()->addItem("Color Dodge");
@@ -392,7 +394,7 @@ std::vector<CommandParamInfo> LayerPropertiesCommand::onDescribeParams() const
   return {
     {"name", "Layer name. With any property, applies without the window.", false, ""},
     {"opacity", "Layer opacity, 0 to 255.", false, ""},
-    {"blend-mode", "Layer blend mode: normal, multiply, screen, overlay, darken, lighten, color-dodge, color-burn, hard-light, soft-light, difference, exclusion, hue, saturation, color or luminosity.", false, ""},
+    {"blend-mode", "Layer blend mode: normal, multiply, screen, overlay, additive, darken, lighten, color-dodge, color-burn, hard-light, soft-light, difference, exclusion, hue, saturation, color or luminosity.", false, ""},
     {"visible", "Layer visibility: true or false.", false, ""},
     {"user-data", "Layer user data text (keeps the current color).", false, ""},
   };
