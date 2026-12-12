@@ -110,7 +110,7 @@ public:
     : m_timer(250, this)
     , m_layer(nullptr)
     , m_selfUpdate(false) {
-    name()->setMinSize(gfx::Size(144, 0));
+    name()->setMinSize(gfx::Size(128, 0));
     name()->setExpansive(true);
 
     mode()->addItem("Normal");

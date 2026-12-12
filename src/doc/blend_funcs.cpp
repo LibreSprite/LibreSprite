@@ -36,8 +36,8 @@ namespace  {
                                    blend_screen((b), ((s)<<1)-255, (t)))
 #define blend_difference(b, s)    (ABS((b) - (s)))
 #define blend_exclusion(b, s, t)  ((t) = MUL_UN8((b), (s), (t)), ((b) + (s) - 2*(t)))
-#define blend_addition(b, s)      (MIN((b), (s)))
-#define blend_subtract(b, s)      (MAX((b), (s)))
+#define blend_addition(b, s)      (MIN((b) + (s), 255))
+#define blend_subtract(b, s)      (MAX((b) - (s), 0))
 
 inline uint32_t blend_color_dodge(uint32_t b, uint32_t s)
 {
