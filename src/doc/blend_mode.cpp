@@ -19,6 +19,7 @@ std::string blend_mode_to_string(BlendMode blendMode)
     case BlendMode::MULTIPLY: return "multiply";
     case BlendMode::SCREEN: return "screen";
     case BlendMode::OVERLAY: return "overlay";
+    case BlendMode::ADDITIVE: return "additive";
     case BlendMode::DARKEN: return "darken";
     case BlendMode::LIGHTEN: return "lighten";
     case BlendMode::COLOR_DODGE: return "color_dodge";

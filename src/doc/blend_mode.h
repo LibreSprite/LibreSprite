@@ -35,7 +35,8 @@ namespace doc {
     HSL_HUE         = 12,
     HSL_SATURATION  = 13,
     HSL_COLOR       = 14,
-    HSL_LUMINOSITY  = 15
+    HSL_LUMINOSITY  = 15,
+    ADDITIVE        = 16
   };
 
   std::string blend_mode_to_string(BlendMode blendMode);
