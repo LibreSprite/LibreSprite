@@ -77,7 +77,6 @@ static doc::BlendMode blend_mode_from_string(const std::string& s)
   if (s == "multiply") return doc::BlendMode::MULTIPLY;
   if (s == "screen") return doc::BlendMode::SCREEN;
   if (s == "overlay") return doc::BlendMode::OVERLAY;
-  if (s == "additive") return doc::BlendMode::ADDITIVE;
   if (s == "darken") return doc::BlendMode::DARKEN;
   if (s == "lighten") return doc::BlendMode::LIGHTEN;
   if (s == "color-dodge") return doc::BlendMode::COLOR_DODGE;
@@ -90,12 +89,14 @@ static doc::BlendMode blend_mode_from_string(const std::string& s)
   if (s == "saturation") return doc::BlendMode::HSL_SATURATION;
   if (s == "color") return doc::BlendMode::HSL_COLOR;
   if (s == "luminosity") return doc::BlendMode::HSL_LUMINOSITY;
+  if (s == "addition") return doc::BlendMode::ADDITION;
+  if (s == "subtract") return doc::BlendMode::SUBTRACT;
 
   throw std::runtime_error(
     "LayerProperties: invalid blend-mode '" + s + "' (expected one of: "
-    "normal, multiply, screen, overlay, additive, darken, lighten, color-dodge, "
+    "normal, multiply, screen, overlay, darken, lighten, color-dodge, "
     "color-burn, hard-light, soft-light, difference, exclusion, hue, "
-    "saturation, color, luminosity)");
+    "saturation, color, luminosity, addition, subtract)");
 }
 
 class LayerPropertiesWindow;
@@ -109,14 +110,14 @@ public:
     : m_timer(250, this)
     , m_layer(nullptr)
     , m_selfUpdate(false) {
-    name()->setMinSize(gfx::Size(128, 0));
+    name()->setMinSize(gfx::Size(136, 0));
     name()->setExpansive(true);
 
     mode()->addItem("Normal");
     mode()->addItem("Multiply");
     mode()->addItem("Screen");
     mode()->addItem("Overlay");
-    mode()->addItem("Additive");
+    mode()->addItem("addition");
     mode()->addItem("Darken");
     mode()->addItem("Lighten");
     mode()->addItem("Color Dodge");
@@ -394,7 +395,7 @@ std::vector<CommandParamInfo> LayerPropertiesCommand::onDescribeParams() const
   return {
     {"name", "Layer name. With any property, applies without the window.", false, ""},
     {"opacity", "Layer opacity, 0 to 255.", false, ""},
-    {"blend-mode", "Layer blend mode: normal, multiply, screen, overlay, additive, darken, lighten, color-dodge, color-burn, hard-light, soft-light, difference, exclusion, hue, saturation, color or luminosity.", false, ""},
+    {"blend-mode", "Layer blend mode: normal, multiply, screen, overlay, addition, darken, lighten, color-dodge, color-burn, hard-light, soft-light, difference, exclusion, hue, saturation, color or luminosity.", false, ""},
     {"visible", "Layer visibility: true or false.", false, ""},
     {"user-data", "Layer user data text (keeps the current color).", false, ""},
   };

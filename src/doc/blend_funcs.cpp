@@ -29,7 +29,6 @@ namespace  {
 #define blend_multiply(b, s, t)   (MUL_UN8((b), (s), (t)))
 #define blend_screen(b, s, t)     ((b) + (s) - MUL_UN8((b), (s), (t)))
 #define blend_overlay(b, s, t)    (blend_hard_light(s, b, t))
-#define blend_additive(b, s)      ((b) + (s))
 #define blend_darken(b, s)        (MIN((b), (s)))
 #define blend_lighten(b, s)       (MAX((b), (s)))
 #define blend_hard_light(b, s, t) ((s) < 128 ?                          \
@@ -37,6 +36,8 @@ namespace  {
                                    blend_screen((b), ((s)<<1)-255, (t)))
 #define blend_difference(b, s)    (ABS((b) - (s)))
 #define blend_exclusion(b, s, t)  ((t) = MUL_UN8((b), (s), (t)), ((b) + (s) - 2*(t)))
+#define blend_addition(b, s)      (MIN((b), (s)))
+#define blend_subtract(b, s)      (MAX((b), (s)))
 
 inline uint32_t blend_color_dodge(uint32_t b, uint32_t s)
 {
@@ -257,15 +258,6 @@ color_t rgba_blender_overlay(color_t backdrop, color_t src, int opacity)
   return rgba_blender_normal(backdrop, src, opacity);
 }
 
-color_t rgba_blender_additive(color_t backdrop, color_t src, int opacity)
-{
-  int r = blend_additive(rgba_getr(backdrop), rgba_getr(src));
-  int g = blend_additive(rgba_getg(backdrop), rgba_getg(src));
-  int b = blend_additive(rgba_getb(backdrop), rgba_getb(src));
-  src = rgba(r, g, b, 0) | (src & rgba_a_mask);
-  return rgba_blender_normal(backdrop, src, opacity);
-}
-
 color_t rgba_blender_darken(color_t backdrop, color_t src, int opacity)
 {
   int r = blend_darken(rgba_getr(backdrop), rgba_getr(src));
@@ -336,6 +328,24 @@ color_t rgba_blender_exclusion(color_t backdrop, color_t src, int opacity)
   int r = blend_exclusion(rgba_getr(backdrop), rgba_getr(src), t);
   int g = blend_exclusion(rgba_getg(backdrop), rgba_getg(src), t);
   int b = blend_exclusion(rgba_getb(backdrop), rgba_getb(src), t);
+  src = rgba(r, g, b, 0) | (src & rgba_a_mask);
+  return rgba_blender_normal(backdrop, src, opacity);
+}
+
+color_t rgba_blender_addition(color_t backdrop, color_t src, int opacity)
+{
+  int r = blend_addition(rgba_getr(backdrop), rgba_getr(src));
+  int g = blend_addition(rgba_getg(backdrop), rgba_getg(src));
+  int b = blend_addition(rgba_getb(backdrop), rgba_getb(src));
+  src = rgba(r, g, b, 0) | (src & rgba_a_mask);
+  return rgba_blender_normal(backdrop, src, opacity);
+}
+
+color_t rgba_blender_subtract(color_t backdrop, color_t src, int opacity)
+{
+  int r = blend_subtract(rgba_getr(backdrop), rgba_getr(src));
+  int g = blend_subtract(rgba_getg(backdrop), rgba_getg(src));
+  int b = blend_subtract(rgba_getb(backdrop), rgba_getb(src));
   src = rgba(r, g, b, 0) | (src & rgba_a_mask);
   return rgba_blender_normal(backdrop, src, opacity);
 }
@@ -596,13 +606,6 @@ color_t graya_blender_overlay(color_t backdrop, color_t src, int opacity)
   return graya_blender_normal(backdrop, src, opacity);
 }
 
-color_t graya_blender_additive(color_t backdrop, color_t src, int opacity)
-{
-  int v = blend_additive(graya_getv(backdrop), graya_getv(src));
-  src = graya(v, 0) | (src & graya_a_mask);
-  return graya_blender_normal(backdrop, src, opacity);
-}
-
 color_t graya_blender_darken(color_t backdrop, color_t src, int opacity)
 {
   int v = blend_darken(graya_getv(backdrop), graya_getv(src));
@@ -661,6 +664,20 @@ color_t graya_blender_exclusion(color_t backdrop, color_t src, int opacity)
   return graya_blender_normal(backdrop, src, opacity);
 }
 
+color_t graya_blender_addition(color_t backdrop, color_t src, int opacity)
+{
+  int v = blend_addition(graya_getv(backdrop), graya_getv(src));
+  src = graya(v, 0) | (src & graya_a_mask);
+  return graya_blender_normal(backdrop, src, opacity);
+}
+
+color_t graya_blender_subtract(color_t backdrop, color_t src, int opacity)
+{
+  int v = blend_subtract(graya_getv(backdrop), graya_getv(src));
+  src = graya(v, 0) | (src & graya_a_mask);
+  return graya_blender_normal(backdrop, src, opacity);
+}
+
 //////////////////////////////////////////////////////////////////////
 // indexed
 
@@ -685,7 +702,6 @@ BlendFunc get_rgba_blender(BlendMode blendmode)
     case BlendMode::MULTIPLY:       return rgba_blender_multiply;
     case BlendMode::SCREEN:         return rgba_blender_screen;
     case BlendMode::OVERLAY:        return rgba_blender_overlay;
-    case BlendMode::ADDITIVE:       return rgba_blender_additive;
     case BlendMode::DARKEN:         return rgba_blender_darken;
     case BlendMode::LIGHTEN:        return rgba_blender_lighten;
     case BlendMode::COLOR_DODGE:    return rgba_blender_color_dodge;
@@ -698,6 +714,8 @@ BlendFunc get_rgba_blender(BlendMode blendmode)
     case BlendMode::HSL_SATURATION: return rgba_blender_hsl_saturation;
     case BlendMode::HSL_COLOR:      return rgba_blender_hsl_color;
     case BlendMode::HSL_LUMINOSITY: return rgba_blender_hsl_luminosity;
+    case BlendMode::ADDITION:       return rgba_blender_addition;
+    case BlendMode::SUBTRACT:       return rgba_blender_subtract;
   }
   ASSERT(false);
   return rgba_blender_src;
@@ -716,7 +734,6 @@ BlendFunc get_graya_blender(BlendMode blendmode)
     case BlendMode::MULTIPLY:       return graya_blender_multiply;
     case BlendMode::SCREEN:         return graya_blender_screen;
     case BlendMode::OVERLAY:        return graya_blender_overlay;
-    case BlendMode::ADDITIVE:       return graya_blender_additive;
     case BlendMode::DARKEN:         return graya_blender_darken;
     case BlendMode::LIGHTEN:        return graya_blender_lighten;
     case BlendMode::COLOR_DODGE:    return graya_blender_color_dodge;
@@ -729,6 +746,8 @@ BlendFunc get_graya_blender(BlendMode blendmode)
     case BlendMode::HSL_SATURATION: return graya_blender_normal;
     case BlendMode::HSL_COLOR:      return graya_blender_normal;
     case BlendMode::HSL_LUMINOSITY: return graya_blender_normal;
+    case BlendMode::ADDITION:       return graya_blender_addition;
+    case BlendMode::SUBTRACT:       return graya_blender_subtract;
   }
   ASSERT(false);
   return graya_blender_src;
