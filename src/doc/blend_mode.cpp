@@ -31,6 +31,8 @@ std::string blend_mode_to_string(BlendMode blendMode)
     case BlendMode::HSL_SATURATION: return "hsl_saturation";
     case BlendMode::HSL_COLOR: return "hsl_color";
     case BlendMode::HSL_LUMINOSITY: return "hsl_luminosity";
+    case BlendMode::ADDITION: return "addition";
+    case BlendMode::SUBTRACT: return "subtract";
     default: return "unknown";
   }
 }

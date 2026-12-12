@@ -36,6 +36,8 @@ namespace  {
                                    blend_screen((b), ((s)<<1)-255, (t)))
 #define blend_difference(b, s)    (ABS((b) - (s)))
 #define blend_exclusion(b, s, t)  ((t) = MUL_UN8((b), (s), (t)), ((b) + (s) - 2*(t)))
+#define blend_addition(b, s)      (MIN((b) + (s), 255))
+#define blend_subtract(b, s)      (MAX((b) - (s), 0))
 
 inline uint32_t blend_color_dodge(uint32_t b, uint32_t s)
 {
@@ -326,6 +328,24 @@ color_t rgba_blender_exclusion(color_t backdrop, color_t src, int opacity)
   int r = blend_exclusion(rgba_getr(backdrop), rgba_getr(src), t);
   int g = blend_exclusion(rgba_getg(backdrop), rgba_getg(src), t);
   int b = blend_exclusion(rgba_getb(backdrop), rgba_getb(src), t);
+  src = rgba(r, g, b, 0) | (src & rgba_a_mask);
+  return rgba_blender_normal(backdrop, src, opacity);
+}
+
+color_t rgba_blender_addition(color_t backdrop, color_t src, int opacity)
+{
+  int r = blend_addition(rgba_getr(backdrop), rgba_getr(src));
+  int g = blend_addition(rgba_getg(backdrop), rgba_getg(src));
+  int b = blend_addition(rgba_getb(backdrop), rgba_getb(src));
+  src = rgba(r, g, b, 0) | (src & rgba_a_mask);
+  return rgba_blender_normal(backdrop, src, opacity);
+}
+
+color_t rgba_blender_subtract(color_t backdrop, color_t src, int opacity)
+{
+  int r = blend_subtract(rgba_getr(backdrop), rgba_getr(src));
+  int g = blend_subtract(rgba_getg(backdrop), rgba_getg(src));
+  int b = blend_subtract(rgba_getb(backdrop), rgba_getb(src));
   src = rgba(r, g, b, 0) | (src & rgba_a_mask);
   return rgba_blender_normal(backdrop, src, opacity);
 }
@@ -644,6 +664,20 @@ color_t graya_blender_exclusion(color_t backdrop, color_t src, int opacity)
   return graya_blender_normal(backdrop, src, opacity);
 }
 
+color_t graya_blender_addition(color_t backdrop, color_t src, int opacity)
+{
+  int v = blend_addition(graya_getv(backdrop), graya_getv(src));
+  src = graya(v, 0) | (src & graya_a_mask);
+  return graya_blender_normal(backdrop, src, opacity);
+}
+
+color_t graya_blender_subtract(color_t backdrop, color_t src, int opacity)
+{
+  int v = blend_subtract(graya_getv(backdrop), graya_getv(src));
+  src = graya(v, 0) | (src & graya_a_mask);
+  return graya_blender_normal(backdrop, src, opacity);
+}
+
 //////////////////////////////////////////////////////////////////////
 // indexed
 
@@ -680,6 +714,8 @@ BlendFunc get_rgba_blender(BlendMode blendmode)
     case BlendMode::HSL_SATURATION: return rgba_blender_hsl_saturation;
     case BlendMode::HSL_COLOR:      return rgba_blender_hsl_color;
     case BlendMode::HSL_LUMINOSITY: return rgba_blender_hsl_luminosity;
+    case BlendMode::ADDITION:       return rgba_blender_addition;
+    case BlendMode::SUBTRACT:       return rgba_blender_subtract;
   }
   ASSERT(false);
   return rgba_blender_src;
@@ -710,6 +746,8 @@ BlendFunc get_graya_blender(BlendMode blendmode)
     case BlendMode::HSL_SATURATION: return graya_blender_normal;
     case BlendMode::HSL_COLOR:      return graya_blender_normal;
     case BlendMode::HSL_LUMINOSITY: return graya_blender_normal;
+    case BlendMode::ADDITION:       return graya_blender_addition;
+    case BlendMode::SUBTRACT:       return graya_blender_subtract;
   }
   ASSERT(false);
   return graya_blender_src;

@@ -89,12 +89,14 @@ static doc::BlendMode blend_mode_from_string(const std::string& s)
   if (s == "saturation") return doc::BlendMode::HSL_SATURATION;
   if (s == "color") return doc::BlendMode::HSL_COLOR;
   if (s == "luminosity") return doc::BlendMode::HSL_LUMINOSITY;
+  if (s == "addition") return doc::BlendMode::ADDITION;
+  if (s == "subtract") return doc::BlendMode::SUBTRACT;
 
   throw std::runtime_error(
     "LayerProperties: invalid blend-mode '" + s + "' (expected one of: "
     "normal, multiply, screen, overlay, darken, lighten, color-dodge, "
     "color-burn, hard-light, soft-light, difference, exclusion, hue, "
-    "saturation, color, luminosity)");
+    "saturation, color, luminosity, addition, subtract)");
 }
 
 class LayerPropertiesWindow;
@@ -127,6 +129,8 @@ public:
     mode()->addItem("Saturation");
     mode()->addItem("Color");
     mode()->addItem("Luminosity");
+    mode()->addItem("Addition");
+    mode()->addItem("Subtract");
 
     name()->Change.connect(base::Bind<void>(&LayerPropertiesWindow::onStartTimer, this));
     mode()->Change.connect(base::Bind<void>(&LayerPropertiesWindow::onStartTimer, this));
@@ -392,7 +396,7 @@ std::vector<CommandParamInfo> LayerPropertiesCommand::onDescribeParams() const
   return {
     {"name", "Layer name. With any property, applies without the window.", false, ""},
     {"opacity", "Layer opacity, 0 to 255.", false, ""},
-    {"blend-mode", "Layer blend mode: normal, multiply, screen, overlay, darken, lighten, color-dodge, color-burn, hard-light, soft-light, difference, exclusion, hue, saturation, color or luminosity.", false, ""},
+    {"blend-mode", "Layer blend mode: normal, multiply, screen, overlay, darken, lighten, color-dodge, color-burn, hard-light, soft-light, difference, exclusion, hue, saturation, color, luminosity, addition or subtract.", false, ""},
     {"visible", "Layer visibility: true or false.", false, ""},
     {"user-data", "Layer user data text (keeps the current color).", false, ""},
   };
