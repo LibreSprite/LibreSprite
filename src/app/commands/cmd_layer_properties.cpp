@@ -110,14 +110,13 @@ public:
     : m_timer(250, this)
     , m_layer(nullptr)
     , m_selfUpdate(false) {
-    name()->setMinSize(gfx::Size(136, 0));
+    name()->setMinSize(gfx::Size(144, 0));
     name()->setExpansive(true);
 
     mode()->addItem("Normal");
     mode()->addItem("Multiply");
     mode()->addItem("Screen");
     mode()->addItem("Overlay");
-    mode()->addItem("addition");
     mode()->addItem("Darken");
     mode()->addItem("Lighten");
     mode()->addItem("Color Dodge");
@@ -130,6 +129,8 @@ public:
     mode()->addItem("Saturation");
     mode()->addItem("Color");
     mode()->addItem("Luminosity");
+    mode()->addItem("Addition");
+    mode()->addItem("Subtract");
 
     name()->Change.connect(base::Bind<void>(&LayerPropertiesWindow::onStartTimer, this));
     mode()->Change.connect(base::Bind<void>(&LayerPropertiesWindow::onStartTimer, this));
@@ -395,7 +396,7 @@ std::vector<CommandParamInfo> LayerPropertiesCommand::onDescribeParams() const
   return {
     {"name", "Layer name. With any property, applies without the window.", false, ""},
     {"opacity", "Layer opacity, 0 to 255.", false, ""},
-    {"blend-mode", "Layer blend mode: normal, multiply, screen, overlay, addition, darken, lighten, color-dodge, color-burn, hard-light, soft-light, difference, exclusion, hue, saturation, color or luminosity.", false, ""},
+    {"blend-mode", "Layer blend mode: normal, multiply, screen, overlay, darken, lighten, color-dodge, color-burn, hard-light, soft-light, difference, exclusion, hue, saturation, color, luminosity, addition or subtract.", false, ""},
     {"visible", "Layer visibility: true or false.", false, ""},
     {"user-data", "Layer user data text (keeps the current color).", false, ""},
   };
