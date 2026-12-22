@@ -1,0 +1,24 @@
+{
+  "name": "libsprite-agent",
+  "version": "0.1.0",
+  "description": "Headless LibreSprite agent: JSON task schema + validator + MCP server",
+  "type": "module",
+  "main": "src/types/task.ts",
+  "bin": {
+    "libsprite-task": "./bin/libsprite-task.js",
+    "libsprite-mcp": "./bin/libsprite-mcp.js"
+  },
+  "scripts": {
+    "test": "tsx --test test/task.test.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16",
+    "typescript": "^5.8.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
