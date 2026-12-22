@@ -13,7 +13,8 @@
   },
   "devDependencies": {
     "tsx": "^4.23.16",
-    "typescript": "^5.8.0"
+    "typescript": "^5.8.0",
+    "@types/node": "^22.0.0"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0"
