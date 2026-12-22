@@ -11,6 +11,7 @@
 #include "app/script/api/script_api_common.h"
 
 #include "app/cmd/set_sprite_size.h"
+#include "app/cmd/set_frame_duration.h"
 #include "app/commands/commands.h"
 #include "app/commands/params.h"
 #include "app/document.h"
@@ -114,6 +115,14 @@ public:
       auto* spr = activeSprite();
       app::Transaction tx(app::UIContext::instance(), "Script Execution", app::ModifyDocument);
       tx.execute(new app::cmd::SetSpriteSize(spr, (int)w, (int)h));
+      tx.commit();
+      return {};
+    };
+
+    clazz.addMethod("setFrameDuration") = [](SpriteSite&, double i, double msecs) -> JSON::Value {
+      auto* spr = activeSprite();
+      app::Transaction tx(app::UIContext::instance(), "Script Execution", app::ModifyDocument);
+      tx.execute(new app::cmd::SetFrameDuration(spr, (doc::frame_t)i, (int)msecs));
       tx.commit();
       return {};
     };
