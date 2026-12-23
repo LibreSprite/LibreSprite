@@ -162,10 +162,13 @@ bool ButtonSet::Item::onProcessMessage(ui::Message* msg)
     case ui::kKeyDownMessage:
       if (isEnabled() && hasText()) {
         KeyMessage* keymsg = static_cast<KeyMessage*>(msg);
+        int uc = keymsg->unicodeChar();
+        // Mnemonic keys are ASCII; keep the ctype call in range.
         bool mnemonicPressed =
           (msg->altPressed() &&
            mnemonicChar() &&
-           mnemonicChar() == tolower(keymsg->unicodeChar()));
+           uc >= 0 && uc <= 127 &&
+           mnemonicChar() == tolower((unsigned char)uc));
 
         if (mnemonicPressed ||
             (hasFocus() && keymsg->scancode() == kKeySpace)) {
