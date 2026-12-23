@@ -223,8 +223,13 @@ bool Accelerator::operator==(const Accelerator& other) const
   if (m_scancode == other.m_scancode) {
     if (m_scancode != kKeyNil)
       return true;
-    else if (m_unicodeChar != 0)
-      return (std::tolower(m_unicodeChar) == std::tolower(other.m_unicodeChar));
+    else if (m_unicodeChar != 0) {
+      // Out-of-ASCII code points have no case folding; compare them raw
+      if (m_unicodeChar > 127 || other.m_unicodeChar > 127)
+        return (m_unicodeChar == other.m_unicodeChar);
+      return (std::tolower((unsigned char)m_unicodeChar) ==
+              std::tolower((unsigned char)other.m_unicodeChar));
+    }
     else               // Only comparing modifiers, and they are equal
       return true;
   }
@@ -366,7 +371,11 @@ std::string Accelerator::toString() const
   // Key
   if (m_unicodeChar) {
     std::wstring wideUnicodeChar;
-    wideUnicodeChar.push_back((wchar_t)toupper(m_unicodeChar));
+    // toupper is ASCII-only; pass other code points through as-is
+    if (m_unicodeChar <= 127)
+      wideUnicodeChar.push_back((wchar_t)toupper((unsigned char)m_unicodeChar));
+    else
+      wideUnicodeChar.push_back((wchar_t)m_unicodeChar);
     buf += base::to_utf8(wideUnicodeChar);
   }
   else if (m_scancode && m_scancode > 0 && m_scancode < (int)table_size)
@@ -418,8 +427,8 @@ bool Accelerator::isPressed(KeyModifiers modifiers, KeyScancode scancode, int un
     scancode = kKeyNil;
   }
   // For any other legal Unicode code
-  else if (unicodeChar >= ' ') {
-    unicodeChar = std::tolower(unicodeChar);
+  else if (unicodeChar >= ' ' && unicodeChar <= 127) {
+    unicodeChar = std::tolower((unsigned char)unicodeChar);
 
     /* without shift (because characters like '*' can be trigger with
        "Shift+8", so we don't want "Shift+*") */

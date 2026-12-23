@@ -49,8 +49,8 @@ protected:
           m_accel = Accelerator(
             modifiers,
             keymsg->scancode(),
-            keymsg->unicodeChar() > 32 ?
-              std::tolower(keymsg->unicodeChar()): 0);
+            keymsg->unicodeChar() > 32 && keymsg->unicodeChar() <= 127 ?
+              std::tolower((unsigned char)keymsg->unicodeChar()): 0);
 
           // Convert the accelerator to a string, and parse it
           // again. Just to obtain the exact accelerator we'll read

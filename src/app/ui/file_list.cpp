@@ -240,11 +240,13 @@ bool FileList::onProcessMessage(Message* msg)
             return true;
 
           default:
-            if (unicodeChar == ' ' ||
-                (std::tolower(unicodeChar) >= 'a' &&
-                 std::tolower(unicodeChar) <= 'z') ||
-                (unicodeChar >= '0' &&
-                 unicodeChar <= '9')) {
+            // Only ASCII keys start an isearch; keep the ctype call in range
+            if (unicodeChar >= 0 && unicodeChar <= 127 &&
+                (unicodeChar == ' ' ||
+                 (std::tolower((unsigned char)unicodeChar) >= 'a' &&
+                  std::tolower((unsigned char)unicodeChar) <= 'z') ||
+                 (unicodeChar >= '0' &&
+                  unicodeChar <= '9'))) {
               if ((base::current_tick() - m_isearchClock) > ISEARCH_KEYPRESS_INTERVAL_MSECS)
                 m_isearch.clear();
 
