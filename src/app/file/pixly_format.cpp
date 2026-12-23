@@ -73,7 +73,7 @@ template<typename Number> static Number check_number(const char* c_str) {
       throw Exception("value empty");
     }
     std::string::const_iterator it = str.begin();
-    while (it != str.end() && (std::isdigit(*it) || *it == '.')) ++it;
+    while (it != str.end() && (std::isdigit((unsigned char)*it) || *it == '.')) ++it;
     if (it != str.end()) {
       throw Exception("value not a number");
     }

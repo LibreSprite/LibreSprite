@@ -225,8 +225,10 @@ int compare_filenames(const std::string& a, const std::string& b)
       ++b_it;
     }
     else {
-      a_chr = std::tolower(a_chr);
-      b_chr = std::tolower(b_chr);
+      if (a_chr >= 'A' && a_chr <= 'Z')
+        a_chr = a_chr - 'A' + 'a';
+      if (b_chr >= 'A' && b_chr <= 'Z')
+        b_chr = b_chr - 'A' + 'a';
 
       if (a_chr != b_chr)
         return a_chr - b_chr < 0 ? -1: 1;

@@ -40,7 +40,7 @@ Version::Version(const std::string& from)
 
   if (k != std::string::npos) {
     auto k0 = ++k;
-    for (; k < from.size() && !std::isdigit(from[k]); ++k)
+    for (; k < from.size() && !std::isdigit((unsigned char)from[k]); ++k)
       ;
     if (k < from.size()) {
       m_prereleaseDigit = convert_to<int>(from.substr(k));
