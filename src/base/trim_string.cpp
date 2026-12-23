@@ -16,11 +16,11 @@ void base::trim_string(const std::string& input, std::string& output)
   int i, j;
 
   for (i=0; i<(int)input.size(); ++i)
-    if (!std::isspace(input.at(i)))
+    if (!std::isspace((unsigned char)input.at(i)))
       break;
 
   for (j=(int)input.size()-1; j>i; --j)
-    if (!std::isspace(input.at(j)))
+    if (!std::isspace((unsigned char)input.at(j)))
       break;
 
   if (i < j)

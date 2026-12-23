@@ -49,7 +49,7 @@ std::shared_ptr<Palette> load_gpl_file(const char *filename)
       continue;
 
     // Remove properties (TODO add these properties in the palette)
-    if (!std::isdigit(line[0]))
+    if (!std::isdigit((unsigned char)line[0]))
       continue;
 
     int r, g, b;

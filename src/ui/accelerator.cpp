@@ -112,7 +112,8 @@ Accelerator::Accelerator(const std::string& str)
       }
 
       wchar_t wchr = wstr[0];
-      wchr = tolower(wchr);
+      if (wchr >= L'A' && wchr <= L'Z')
+        wchr = wchr - L'A' + L'a';
 
       if ((wchr >= 'a') && (wchr <= 'z')) {
         m_unicodeChar = wchr;

@@ -1203,7 +1203,7 @@ static MenuItem* check_for_letter(Menu* menu, int ascii)
 
     MenuItem* menuitem = static_cast<MenuItem*>(child);
     int mnemonic = menuitem->mnemonicChar();
-    if (mnemonic > 0 && mnemonic == tolower(ascii))
+    if (mnemonic > 0 && mnemonic == tolower((unsigned char)ascii))
       return menuitem;
   }
   return NULL;

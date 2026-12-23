@@ -19,7 +19,7 @@ inline std::string convert_xmlid_to_cppid(const std::string& xmlid, bool firstLe
     }
     else if (firstLetter) {
       firstLetter = false;
-      cppid += std::toupper(xmlid[i]);
+      cppid += (char)std::toupper((unsigned char)xmlid[i]);
     }
     else
       cppid += xmlid[i];
