@@ -9,7 +9,7 @@
     "libsprite-mcp": "./bin/libsprite-mcp.js"
   },
   "scripts": {
-    "test": "tsx --test test/task.test.ts"
+    "test": "tsx --test test/palette.test.ts test/bootstrap.test.ts test/runner.test.ts test/cli.test.ts test/mcp.test.ts test/e2e.test.ts"
   },
   "devDependencies": {
     "tsx": "^4.23.16",

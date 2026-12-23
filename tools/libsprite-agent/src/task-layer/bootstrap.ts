@@ -1,5 +1,5 @@
-import { Task } from "../types/task.js";
-import { PaletteResult } from "./palette.js";
+import { Task } from "../types/task.ts";
+import type { PaletteResult } from "./palette.ts";
 
 /**
  * Resolve a draw-op color to a numeric palette index.

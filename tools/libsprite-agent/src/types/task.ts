@@ -45,6 +45,7 @@ export interface Palette {
 }
 
 export interface ExportOptions {
+  formats?: string[];
   sheet?: boolean;
 }
 
