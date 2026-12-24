@@ -227,6 +227,16 @@ jobs:
         fi
     - name: Prepare environment and install dependencies
       run: |
+        # Homebrew no longer publishes x86_64 bottles, so an unpinned install
+        # builds every dependency from source and currently fails in sphinx-doc.
+        # Pin homebrew/core to just before the 11 Nov 2026 bottle rebuild that
+        # dropped Intel bottles, so this job keeps pouring the same bottles,
+        # and therefore the same SDL2_image formats.
+        export HOMEBREW_NO_INSTALL_FROM_API=1 HOMEBREW_NO_AUTO_UPDATE=1
+        echo "HOMEBREW_NO_INSTALL_FROM_API=1" >> $GITHUB_ENV
+        echo "HOMEBREW_NO_AUTO_UPDATE=1" >> $GITHUB_ENV
+        brew tap homebrew/core
+        git -C "$(brew --repository homebrew/core)" checkout 63d186c7702350d271667a7f97a045080b7ae778
         # macos-latest runner images come with this tap pre-added; Homebrew's
         # tap-trust check then warns on every brew invocation since it's untrusted.
         brew untap aws/tap || true
