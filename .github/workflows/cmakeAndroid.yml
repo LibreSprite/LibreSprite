@@ -9,6 +9,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
     steps:
     - uses: actions/checkout@v7
       with:
@@ -52,8 +54,9 @@ jobs:
         echo "cmake.dir=$CMAKEPATH" > local.properties
         sh ./gradlew --no-daemon --parallel build
     - name: Sign release APK
+      if: ${{ env.ANDROID_KEYSTORE_B64 != '' }}
       env:
-        ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        ANDROID_KEYSTORE_B64: ${{ env.ANDROID_KEYSTORE_B64 }}
         ANDROID_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
         ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         ANDROID_KEY_PASS: ${{ secrets.ANDROID_KEY_PASS }}
@@ -62,6 +65,10 @@ jobs:
         # placeholder signing config), so sign the release APK here with the
         # shared release keystore (repo secrets) for a stable signature.
         cd android
+        if [ -z "$ANDROID_KEYSTORE_B64" ]; then
+          echo "Skipping APK signing: ANDROID_KEYSTORE_B64 secret is not set."
+          exit 0
+        fi
         echo "$ANDROID_KEYSTORE_B64" | base64 -d > libresprite-release.keystore
         BUILD_TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
         APK=app/build/outputs/apk/all_in_one/release/app-all_in_one-release-unsigned.apk
@@ -85,5 +92,4 @@ jobs:
       uses: actions/upload-artifact@v7
       with:
         name: libresprite-android
-        path: |
-          android/app/build/outputs/apk/all_in_one/release/app-all_in_one-release.apk
+        path: android/app/build/outputs/apk/**/*.apk
