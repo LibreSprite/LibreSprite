@@ -15,33 +15,54 @@ jobs:
   build:
     if: ${{ !contains(github.event.head_commit.message, 'NO_SW_CHANGE') && !contains(github.event.pull_request.body, 'NO_SW_CHANGE') }}
 
-    runs-on: windows-latest
+    name: ${{ matrix.job_name }}
+    runs-on: ${{ matrix.runner }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - job_name: build
+            runner: windows-latest
+            arch: x86_64
+            msystem: UCRT64
+            pkg: mingw-w64-ucrt-x86_64
+            cc: gcc
+            cxx_flags: ''
+          - job_name: build (Windows ARM64)
+            runner: windows-11-arm
+            arch: arm64
+            msystem: CLANGARM64
+            pkg: mingw-w64-clang-aarch64
+            cc: clang
+            # libc++ (clang) does not pull in <algorithm> transitively in the flic submodule
+            cxx_flags: -include algorithm
 
     steps:
     - uses: msys2/setup-msys2@v2
       with:
-        msystem: UCRT64
+        msystem: ${{ matrix.msystem }}
         release: false
         update: false
         install: >-
           base-devel
           git
-          mingw-w64-ucrt-x86_64-nodejs
-          mingw-w64-ucrt-x86_64-openssl
-          mingw-w64-ucrt-x86_64-gcc
-          mingw-w64-ucrt-x86_64-cmake
-          mingw-w64-ucrt-x86_64-make
-          mingw-w64-ucrt-x86_64-freetype
-          mingw-w64-ucrt-x86_64-giflib
-          mingw-w64-ucrt-x86_64-libjpeg-turbo
-          mingw-w64-ucrt-x86_64-libpng
-          mingw-w64-ucrt-x86_64-libwebp
-          mingw-w64-ucrt-x86_64-pixman
-          mingw-w64-ucrt-x86_64-SDL2
-          mingw-w64-ucrt-x86_64-SDL2_image
-          mingw-w64-ucrt-x86_64-tinyxml2
-          mingw-w64-ucrt-x86_64-zlib
-          mingw-w64-ucrt-x86_64-libarchive
+          ${{ matrix.pkg }}-nodejs
+          ${{ matrix.pkg }}-openssl
+          ${{ matrix.pkg }}-${{ matrix.cc }}
+          ${{ matrix.pkg }}-cmake
+          ${{ matrix.pkg }}-make
+          ${{ matrix.pkg }}-freetype
+          ${{ matrix.pkg }}-giflib
+          ${{ matrix.pkg }}-libjpeg-turbo
+          ${{ matrix.pkg }}-libpng
+          ${{ matrix.pkg }}-libwebp
+          ${{ matrix.pkg }}-pixman
+          ${{ matrix.pkg }}-SDL2
+          ${{ matrix.pkg }}-SDL2_image
+          ${{ matrix.pkg }}-tinyxml2
+          ${{ matrix.pkg }}-zlib
+          ${{ matrix.pkg }}-libarchive
 
     - uses: actions/checkout@v7
       with:
@@ -74,6 +95,9 @@ jobs:
           ISS_VER=$(printf '%s' "$VER" | tr -cd '0-9.')
           echo "$ISS_VER" | grep -Eq '^[0-9]+(\.[0-9]+){0,3}$' || { echo "::error::$VER does not yield a valid Inno AppVersion ($ISS_VER)"; exit 1; }
           sed -i "s/^#define MyAppVersion.*/#define MyAppVersion \"$ISS_VER\"/" packaging/windows/WindowsInstaller.iss
+          if [ "${{ matrix.arch }}" = "arm64" ]; then
+            sed -i "s/^ArchitecturesAllowed=.*/ArchitecturesAllowed=arm64/;s/^ArchitecturesInstallIn64BitMode=.*/ArchitecturesInstallIn64BitMode=arm64/" packaging/windows/WindowsInstaller.iss
+          fi
         fi
     - shell: msys2 {0}
       run: |
@@ -81,10 +105,11 @@ jobs:
         cd build
         if [ "${{ steps.check_tag.outputs.has_tag }}" = "true" ]; then
           cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_FLAGS="${{ matrix.cxx_flags }}" \
             -DRELEASE_TAG=ON \
             -DRELEASE_VERSION="${{ steps.check_tag.outputs.version }}" ..
         else
-          cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release ..
+          cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS="${{ matrix.cxx_flags }}" ..
         fi
         make -j 4
         cd ..
@@ -93,7 +118,7 @@ jobs:
     - name: Archive production artifacts
       uses: actions/upload-artifact@v7
       with:
-        name: ${{ steps.check_tag.outputs.has_tag == 'true' && format('libresprite-{0}-windows-x86_64', steps.check_tag.outputs.tag) || 'libresprite-windows-x86_64' }}
+        name: ${{ steps.check_tag.outputs.has_tag == 'true' && format('libresprite-{0}-windows-{1}', steps.check_tag.outputs.tag, matrix.arch) || format('libresprite-windows-{0}', matrix.arch) }}
         path: |
           build/bin/*
     - name: Install Inno Setup
@@ -103,22 +128,22 @@ jobs:
       if: startsWith(github.ref, 'refs/tags/')
       run: |
         iscc packaging\windows\WindowsInstaller.iss
-        Rename-Item packaging\windows\LibreSpriteInstaller.exe "libresprite-${{ steps.check_tag.outputs.tag }}-windows-x86_64-installer.exe"
+        Rename-Item packaging\windows\LibreSpriteInstaller.exe "libresprite-${{ steps.check_tag.outputs.tag }}-windows-${{ matrix.arch }}-installer.exe"
     - name: Upload installer
       if: startsWith(github.ref, 'refs/tags/')
       uses: actions/upload-artifact@v7
       with:
-        name: libresprite-${{ steps.check_tag.outputs.tag }}-windows-x86_64-installer
-        path: packaging/windows/libresprite-${{ steps.check_tag.outputs.tag }}-windows-x86_64-installer.exe
+        name: libresprite-${{ steps.check_tag.outputs.tag }}-windows-${{ matrix.arch }}-installer
+        path: packaging/windows/libresprite-${{ steps.check_tag.outputs.tag }}-windows-${{ matrix.arch }}-installer.exe
         if-no-files-found: error
     - name: Package release zip
       if: startsWith(github.ref, 'refs/tags/')
-      run: Compress-Archive -Path build/bin/* -DestinationPath "libresprite-${{ steps.check_tag.outputs.tag }}-windows-x86_64.zip"
+      run: Compress-Archive -Path build/bin/* -DestinationPath "libresprite-${{ steps.check_tag.outputs.tag }}-windows-${{ matrix.arch }}.zip"
     - name: Attach the release to GitHub
       if: startsWith(github.ref, 'refs/tags/')
       uses: softprops/action-gh-release@v3
       with:
         files: |
-          libresprite-${{ steps.check_tag.outputs.tag }}-windows-x86_64.zip
-          packaging/windows/libresprite-${{ steps.check_tag.outputs.tag }}-windows-x86_64-installer.exe
+          libresprite-${{ steps.check_tag.outputs.tag }}-windows-${{ matrix.arch }}.zip
+          packaging/windows/libresprite-${{ steps.check_tag.outputs.tag }}-windows-${{ matrix.arch }}-installer.exe
         fail_on_unmatched_files: true
